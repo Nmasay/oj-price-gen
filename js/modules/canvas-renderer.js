@@ -7,7 +7,12 @@ import {
   FONT_PRIMARY,
   FONT_DEFAULT,
 } from '../constants/card-layout.js';
-import { formatPrice, formatDateDisplay, isUrlEmpty } from '../utils/format.js';
+import {
+  formatProductName,
+  formatPrice,
+  formatDateDisplay,
+  isUrlEmpty,
+} from '../utils/format.js';
 
 /**
  * HTML/CSSの自動改行と同じ挙動を再現するテキスト折り返し・サイズ計算
@@ -63,30 +68,38 @@ function calculateWrappedLines(
   return { lines, fontSize };
 }
 
-/** 商品タイトルを描画する */
+/** 商品タイトルを描画する（改行コード位置のみで改行し最大2行を維持） */
 function drawTitle(ctx, name, titleAuto, titleSize) {
   const { title } = CARD_LAYOUT;
-  const startSize = titleAuto ? title.maxFontSize : titleSize * 3;
-  const data = calculateWrappedLines(
-    ctx,
-    name,
-    title.maxWidth,
-    title.maxHeight,
-    FONT_PRIMARY,
-    title.fontWeight,
-    startSize
-  );
+  const formattedName = formatProductName(name);
+  const lines = formattedName ? formattedName.split('\n') : [];
+  let fontSize = titleAuto ? title.maxFontSize : titleSize * 3;
 
-  ctx.font = `${title.fontWeight} ${data.fontSize}px ${FONT_PRIMARY}`;
+  if (titleAuto && lines.length > 0) {
+    while (fontSize > 12) {
+      ctx.font = `${title.fontWeight} ${fontSize}px ${FONT_PRIMARY}`;
+      const fitsWidth = lines.every(
+        (line) => ctx.measureText(line).width <= title.maxWidth
+      );
+      const fitsHeight =
+        lines.length * (fontSize * title.lineHeight) <= title.maxHeight;
+      if (fitsWidth && fitsHeight) {
+        break;
+      }
+      fontSize -= 2;
+    }
+  }
+
+  ctx.font = `${title.fontWeight} ${fontSize}px ${FONT_PRIMARY}`;
   ctx.fillStyle = CARD_LAYOUT.textColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
-  const lineHeight = data.fontSize * title.lineHeight;
-  const totalHeight = data.lines.length * lineHeight;
+  const lineHeight = fontSize * title.lineHeight;
+  const totalHeight = lines.length * lineHeight;
   let y = title.y + (title.maxHeight - totalHeight) / 2;
 
-  data.lines.forEach((line) => {
+  lines.forEach((line) => {
     ctx.fillText(line, title.centerX, y);
     y += lineHeight;
   });

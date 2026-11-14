@@ -450,17 +450,15 @@ body {
 
 .row-title .text-fit-container {
   width: 100%;
+  min-width: 0;
   font-family: 'Inter', 'Noto Sans JP', sans-serif;
   /* 金額と同系統のスマートで最高峰なフォントシステム */
   font-weight: 900;
   color: var(--print-color-black);
   line-height: 1.2;
-  white-space: pre-wrap;
-  /* 改行コードおよび自動改行を許可 */
-  word-break: break-all;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  white-space: pre;
+  /* 改行コードのみで改行し、自動折り返しを防止（最大2行維持） */
+  text-align: center;
   overflow: visible;
   /* はみ出た部分も表示する */
 }

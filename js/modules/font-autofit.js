@@ -10,9 +10,10 @@
  * @returns {boolean} はみ出している場合は true
  */
 export function isOverflowing(element, container) {
+  const maxWidth = element.clientWidth || container.clientWidth;
   return (
     element.scrollHeight > container.clientHeight + 1 ||
-    element.scrollWidth > container.clientWidth + 1
+    element.scrollWidth > maxWidth + 1
   );
 }
 

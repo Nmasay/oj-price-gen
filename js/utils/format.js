@@ -1,6 +1,21 @@
 /**
- * 価格・日付フォーマット、URL空判定のユーティリティ関数群
+ * 価格・日付・商品名フォーマット、URL空判定のユーティリティ関数群
  */
+
+/**
+ * 商品名の最初のスペース（半角・全角）のみを改行に変換し、最大2行に整形する
+ * @param {string} rawName - 入力された商品名
+ * @returns {string} 最大2行に整形された商品名
+ */
+export function formatProductName(rawName) {
+  if (!rawName) return '';
+  const trimmed = String(rawName).trim();
+  if (trimmed.includes('\n')) {
+    const [firstLine, ...rest] = trimmed.split(/\r?\n/);
+    return rest.length > 0 ? `${firstLine}\n${rest.join(' ')}` : firstLine;
+  }
+  return trimmed.replace(/[ 　]+/, '\n');
+}
 
 /**
  * 生の入力値からカンマ区切りの価格文字列を生成する

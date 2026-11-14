@@ -4,6 +4,7 @@
    ========================================================================== */
 
 import {
+  formatProductName,
   formatPrice,
   extractDigits,
   formatDateDisplay,
@@ -111,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
 
   inputName.addEventListener('input', () => {
-    cardNameText.textContent = inputName.value.trim();
+    cardNameText.textContent = formatProductName(inputName.value);
     nameCounter.textContent = `${inputName.value.length}文字`;
     triggerTextAutofit();
     updateDemoUrl();
@@ -178,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (nameParam) {
       inputName.value = nameParam;
-      cardNameText.textContent = nameParam;
+      cardNameText.textContent = formatProductName(nameParam);
       nameCounter.textContent = `${nameParam.length}文字`;
     }
 
@@ -511,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (rowTitle) rowTitle.id = `card-row-title-batch-${index}`;
       if (rowMemo) rowMemo.id = `card-row-memo-batch-${index}`;
 
-      if (cardName) cardName.textContent = name;
+      if (cardName) cardName.textContent = formatProductName(name);
       if (cardMemo) cardMemo.textContent = memos[index] || '';
       if (cardQr) generateQRCode(cardQr, qrs[index] || '');
 
@@ -599,7 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cardMemoText.style.fontSize = `${memoSize}px`;
     }
 
-    cardNameText.textContent = inputName.value;
+    cardNameText.textContent = formatProductName(inputName.value);
     cardMemoText.textContent = inputMemo.value;
     cardPriceText.textContent = inputPrice.value ? `￥${inputPrice.value}` : '￥0';
 
