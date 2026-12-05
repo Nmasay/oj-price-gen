@@ -4,7 +4,6 @@
    ========================================================================== */
 
 import {
-  formatProductName,
   formatPrice,
   extractDigits,
   formatDateDisplay,
@@ -14,6 +13,8 @@ import {
 } from './utils/format.js';
 import {
   adjustFontSize,
+  adjustProductNameFontSize,
+  applyProductNameWithManualSize,
   setupFontSizeControl,
 } from './modules/font-autofit.js';
 import { generateQRCode } from './modules/qr-code.js';
@@ -96,9 +97,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function triggerTextAutofit() {
     if (checkboxAutoFont?.checked) {
-      const size = adjustFontSize(cardNameText, cardRowTitle, 48, 5);
+      const size = adjustProductNameFontSize(
+        cardNameText,
+        cardRowTitle,
+        inputName.value,
+        48,
+        5
+      );
       sliderFontSize.value = size;
       fontSizeVal.textContent = `${size}px`;
+    } else {
+      applyProductNameWithManualSize(
+        cardNameText,
+        cardRowTitle,
+        inputName.value,
+        parseFloat(sliderFontSize.value)
+      );
     }
     if (checkboxAutoFontMemo?.checked) {
       const size = adjustFontSize(cardMemoText, cardRowMemo, 20, 6);
@@ -112,7 +126,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
 
   inputName.addEventListener('input', () => {
-    cardNameText.textContent = formatProductName(inputName.value);
     nameCounter.textContent = `${inputName.value.length}文字`;
     triggerTextAutofit();
     updateDemoUrl();
@@ -179,7 +192,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (nameParam) {
       inputName.value = nameParam;
-      cardNameText.textContent = formatProductName(nameParam);
       nameCounter.textContent = `${nameParam.length}文字`;
     }
 
@@ -417,6 +429,14 @@ document.addEventListener('DOMContentLoaded', () => {
     display: fontSizeVal,
     targetElement: cardNameText,
     triggerAutofit: triggerTextAutofit,
+    onManualSizeChange: (val) => {
+      applyProductNameWithManualSize(
+        cardNameText,
+        cardRowTitle,
+        inputName.value,
+        val
+      );
+    },
   });
 
   setupFontSizeControl({
@@ -512,7 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (rowTitle) rowTitle.id = `card-row-title-batch-${index}`;
       if (rowMemo) rowMemo.id = `card-row-memo-batch-${index}`;
 
-      if (cardName) cardName.textContent = formatProductName(name);
       if (cardMemo) cardMemo.textContent = memos[index] || '';
       if (cardQr) generateQRCode(cardQr, qrs[index] || '');
 
@@ -539,9 +558,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (cardName && rowTitle) {
         if (batchData.titleAutos[index]) {
-          batchData.titleSizes[index] = adjustFontSize(cardName, rowTitle, 48, 5);
+          batchData.titleSizes[index] = adjustProductNameFontSize(
+            cardName,
+            rowTitle,
+            name,
+            48,
+            5
+          );
         } else {
-          cardName.style.fontSize = `${batchData.titleSizes[index] || 24}px`;
+          applyProductNameWithManualSize(
+            cardName,
+            rowTitle,
+            name,
+            batchData.titleSizes[index] || 24
+          );
         }
       }
       if (cardMemo && rowMemo) {
@@ -600,7 +630,6 @@ document.addEventListener('DOMContentLoaded', () => {
       cardMemoText.style.fontSize = `${memoSize}px`;
     }
 
-    cardNameText.textContent = formatProductName(inputName.value);
     cardMemoText.textContent = inputMemo.value;
     cardPriceText.textContent = inputPrice.value ? `￥${inputPrice.value}` : '￥0';
 

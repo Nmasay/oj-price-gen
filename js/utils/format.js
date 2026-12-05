@@ -3,18 +3,33 @@
  */
 
 /**
+ * 商品名の表示候補（1行版・最初のスペースで改行した2行版）を生成する
+ * 手動改行（\n）が既に含まれる場合は2行版のみを返す
+ * @param {string} rawName - 入力された商品名
+ * @returns {{ singleLine: string, twoLine: string, hasManualBreak: boolean }}
+ */
+export function getProductNameCandidates(rawName) {
+  if (!rawName) {
+    return { singleLine: '', twoLine: '', hasManualBreak: false };
+  }
+  const trimmed = String(rawName).trim();
+  if (trimmed.includes('\n')) {
+    const [firstLine, ...rest] = trimmed.split(/\r?\n/);
+    const formatted =
+      rest.length > 0 ? `${firstLine}\n${rest.join(' ')}` : firstLine;
+    return { singleLine: formatted, twoLine: formatted, hasManualBreak: true };
+  }
+  const twoLine = trimmed.replace(/[ 　]+/, '\n');
+  return { singleLine: trimmed, twoLine, hasManualBreak: false };
+}
+
+/**
  * 商品名の最初のスペース（半角・全角）のみを改行に変換し、最大2行に整形する
  * @param {string} rawName - 入力された商品名
  * @returns {string} 最大2行に整形された商品名
  */
 export function formatProductName(rawName) {
-  if (!rawName) return '';
-  const trimmed = String(rawName).trim();
-  if (trimmed.includes('\n')) {
-    const [firstLine, ...rest] = trimmed.split(/\r?\n/);
-    return rest.length > 0 ? `${firstLine}\n${rest.join(' ')}` : firstLine;
-  }
-  return trimmed.replace(/[ 　]+/, '\n');
+  return getProductNameCandidates(rawName).twoLine;
 }
 
 /**

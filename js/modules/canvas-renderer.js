@@ -8,7 +8,7 @@ import {
   FONT_DEFAULT,
 } from '../constants/card-layout.js';
 import {
-  formatProductName,
+  getProductNameCandidates,
   formatPrice,
   formatDateDisplay,
   isUrlEmpty,
@@ -68,25 +68,62 @@ function calculateWrappedLines(
   return { lines, fontSize };
 }
 
-/** 商品タイトルを描画する（改行コード位置のみで改行し最大2行を維持） */
+/** 指定された行配列がタイトル枠に収まる最大フォントサイズを算出する */
+function fitTitleLinesToCanvas(ctx, lines, title) {
+  let fontSize = title.maxFontSize;
+  while (fontSize > 12) {
+    ctx.font = `${title.fontWeight} ${fontSize}px ${FONT_PRIMARY}`;
+    const fitsWidth = lines.every(
+      (line) => ctx.measureText(line).width <= title.maxWidth
+    );
+    const fitsHeight =
+      lines.length * (fontSize * title.lineHeight) <= title.maxHeight;
+    if (fitsWidth && fitsHeight) {
+      break;
+    }
+    fontSize -= 2;
+  }
+  return fontSize;
+}
+
+/** 商品タイトルを描画する（1行・2行のフォントサイズを比較し大きく収まる方を採用） */
 function drawTitle(ctx, name, titleAuto, titleSize) {
   const { title } = CARD_LAYOUT;
-  const formattedName = formatProductName(name);
-  const lines = formattedName ? formattedName.split('\n') : [];
-  let fontSize = titleAuto ? title.maxFontSize : titleSize * 3;
+  const { singleLine, twoLine, hasManualBreak } =
+    getProductNameCandidates(name);
+  if (!singleLine) return;
 
-  if (titleAuto && lines.length > 0) {
-    while (fontSize > 12) {
-      ctx.font = `${title.fontWeight} ${fontSize}px ${FONT_PRIMARY}`;
-      const fitsWidth = lines.every(
-        (line) => ctx.measureText(line).width <= title.maxWidth
-      );
-      const fitsHeight =
-        lines.length * (fontSize * title.lineHeight) <= title.maxHeight;
-      if (fitsWidth && fitsHeight) {
-        break;
+  let lines;
+  let fontSize;
+
+  if (titleAuto) {
+    if (hasManualBreak || singleLine === twoLine) {
+      lines = twoLine.split('\n');
+      fontSize = fitTitleLinesToCanvas(ctx, lines, title);
+    } else {
+      const singleLines = [singleLine];
+      const twoLines = twoLine.split('\n');
+      const singleSize = fitTitleLinesToCanvas(ctx, singleLines, title);
+      const twoSize = fitTitleLinesToCanvas(ctx, twoLines, title);
+
+      if (twoSize > singleSize) {
+        lines = twoLines;
+        fontSize = twoSize;
+      } else {
+        lines = singleLines;
+        fontSize = singleSize;
       }
-      fontSize -= 2;
+    }
+  } else {
+    fontSize = titleSize * 3;
+    if (hasManualBreak || singleLine === twoLine) {
+      lines = twoLine.split('\n');
+    } else {
+      ctx.font = `${title.fontWeight} ${fontSize}px ${FONT_PRIMARY}`;
+      const fitsSingle =
+        ctx.measureText(singleLine).width <= title.maxWidth &&
+        fontSize * title.lineHeight <= title.maxHeight;
+      lines = fitsSingle ? [singleLine] : twoLine.split('\n');
     }
   }
 
